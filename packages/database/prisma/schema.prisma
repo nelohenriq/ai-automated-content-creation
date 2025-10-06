@@ -1,0 +1,190 @@
+// Prisma schema for AI Content Platform
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// NextAuth.js required models
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@map("accounts")
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("sessions")
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+  @@map("verification_tokens")
+}
+
+// Application specific models
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String    @unique
+  emailVerified DateTime?
+  image         String?
+  password      String?   // For credential-based auth
+  roleId        String    @default("user")
+  preferences   Json?     // User preferences as JSON
+  lastSeen      DateTime  @default(now())
+  isOnline      Boolean   @default(false)
+
+  // Relations
+  accounts      Account[]
+  sessions      Session[]
+  userPresence  UserPresence[]
+  createdContents Content[] @relation("ContentCreator")
+  editedContents  Content[] @relation("ContentEditor")
+  comments      Comment[]
+  role          Role      @relation(fields: [roleId], references: [id])
+  contentCollaborators ContentCollaborator[] @relation("contentCollaboratorCollaborators")
+  collaboratorUsers ContentCollaborator[] @relation("contentCollaboratorUser")
+
+  @@map("users")
+}
+
+model Role {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  description String?
+  permissions Json     // Array of permission strings
+
+  // Relations
+  users       User[]
+
+  @@map("roles")
+}
+
+model ContentCollaborator {
+  id        String @id @default(cuid())
+  contentId String
+  userId    String
+  role      CollaborationRole @default(VIEWER)
+  addedAt   DateTime @default(now())
+
+  content   Content @relation(fields: [contentId], references: [id], onDelete: Cascade)
+  user      User    @relation("contentCollaboratorUser", fields: [userId], references: [id], onDelete: Cascade)
+  collaborators User[]  @relation("contentCollaboratorCollaborators")
+
+  @@unique([contentId, userId])
+  @@map("content_collaborators")
+}
+
+
+model Permission {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  description String?
+  resource    String   // e.g., "content", "user", "admin"
+  action      String   // e.g., "create", "read", "update", "delete"
+
+  @@unique([resource, action])
+  @@map("permissions")
+}
+
+// Collaboration models
+model UserPresence {
+  id        String   @id @default(cuid())
+  userId    String
+  documentId String?  // ID of the document/page they're viewing
+  status    String   @default("online") // online, away, offline
+  lastSeen  DateTime @default(now())
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, documentId])
+  @@map("user_presence")
+}
+
+model Content {
+  id          String      @id @default(cuid())
+  title       String
+  content     String
+  type        ContentType
+  status      ContentStatus @default(DRAFT)
+  version     Int         @default(1)
+  isPublic    Boolean     @default(false)
+
+  // Relations
+  creatorId   String
+  editorId    String?     // Last editor
+  creator     User        @relation("ContentCreator", fields: [creatorId], references: [id])
+  editor      User?       @relation("ContentEditor", fields: [editorId], references: [id])
+  comments    Comment[]
+  collaborators ContentCollaborator[]
+
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  @@map("content")
+}
+
+model Comment {
+  id        String   @id @default(cuid())
+  body      String
+  userId    String
+  contentId String
+
+  user      User     @relation(fields: [userId], references: [id])
+  content   Content  @relation(fields: [contentId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("comments")
+}
+
+
+// Enums
+enum ContentType {
+  ARTICLE
+  BLOG_POST
+  DOCUMENTATION
+  GUIDE
+  TUTORIAL
+}
+
+enum ContentStatus {
+  DRAFT
+  REVIEW
+  PUBLISHED
+  ARCHIVED
+}
+
+enum CollaborationRole {
+  VIEWER
+  EDITOR
+  ADMIN
+}

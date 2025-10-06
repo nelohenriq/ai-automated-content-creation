@@ -1,0 +1,6 @@
+
+> @ai-content-platform/content-generation@0.0.1 clean D:\Projects\ai-automated-content-creation\packages\content-generation
+> rmdir /s /q dist
+
+The system cannot find the file specified.
+ ELIFECYCLE  Command failed with exit code 2.

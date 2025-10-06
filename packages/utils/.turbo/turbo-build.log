@@ -1,0 +1,33 @@
+
+> @ai-content-platform/utils@0.0.1 build D:\Projects\ai-automated-content-creation\packages\utils
+> tsup
+
+node:internal/modules/cjs/loader:1228
+  throw err;
+  ^
+
+Error: Cannot find module 'resolve-from'
+Require stack:
+- D:\Projects\ai-automated-content-creation\node_modules\.pnpm\tsup@8.5.0_postcss@8.5.6_typescript@5.9.3\node_modules\tsup\dist\chunk-TWFEYLU4.js
+- D:\Projects\ai-automated-content-creation\node_modules\.pnpm\tsup@8.5.0_postcss@8.5.6_typescript@5.9.3\node_modules\tsup\dist\chunk-2YH5KWEM.js
+- D:\Projects\ai-automated-content-creation\node_modules\.pnpm\tsup@8.5.0_postcss@8.5.6_typescript@5.9.3\node_modules\tsup\dist\cli-default.js
+    at Function._resolveFilename (node:internal/modules/cjs/loader:1225:15)
+    at Function._load (node:internal/modules/cjs/loader:1055:27)
+    at TracingChannel.traceSync (node:diagnostics_channel:322:14)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:220:24)
+    at Module.require (node:internal/modules/cjs/loader:1311:12)
+    at require (node:internal/modules/helpers:136:16)
+    at Object.<anonymous> (D:\Projects\ai-automated-content-creation\node_modules\.pnpm\tsup@8.5.0_postcss@8.5.6_typescript@5.9.3\node_modules\tsup\dist\chunk-TWFEYLU4.js:36:20)
+    at Module._compile (node:internal/modules/cjs/loader:1554:14)
+    at Object..js (node:internal/modules/cjs/loader:1706:10)
+    at Module.load (node:internal/modules/cjs/loader:1289:32) {
+  code: 'MODULE_NOT_FOUND',
+  requireStack: [
+    'D:\\Projects\\ai-automated-content-creation\\node_modules\\.pnpm\\tsup@8.5.0_postcss@8.5.6_typescript@5.9.3\\node_modules\\tsup\\dist\\chunk-TWFEYLU4.js',
+    'D:\\Projects\\ai-automated-content-creation\\node_modules\\.pnpm\\tsup@8.5.0_postcss@8.5.6_typescript@5.9.3\\node_modules\\tsup\\dist\\chunk-2YH5KWEM.js',
+    'D:\\Projects\\ai-automated-content-creation\\node_modules\\.pnpm\\tsup@8.5.0_postcss@8.5.6_typescript@5.9.3\\node_modules\\tsup\\dist\\cli-default.js'
+  ]
+}
+
+Node.js v22.14.0
+ ELIFECYCLE  Command failed with exit code 1.

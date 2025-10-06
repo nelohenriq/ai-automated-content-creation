@@ -1,0 +1,4 @@
+
+> @ai-content-platform/ai-orchestration@0.0.1 clean D:\Projects\ai-automated-content-creation\packages\ai-orchestration
+> rmdir /s /q dist
+
